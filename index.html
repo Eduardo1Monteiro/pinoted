@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pinoted — Editor LaTeX Colaborativo na Nuvem (DCOMP/UFS)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-soft: #263348;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --ok: #22c55e;
+      --border: rgba(148, 163, 184, 0.2);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .hero {
+      padding: 3.5rem 0 2.5rem;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
+      line-height: 1.15;
+      margin: 0 0 1rem;
+      letter-spacing: -0.03em;
+    }
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 2rem;
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+    .actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.9rem 1.6rem;
+      border-radius: 10px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #082f49;
+      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.35);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .pill-note {
+      margin-top: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .pill-note strong { color: var(--ok); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin: 2.5rem 0;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+    }
+    .card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    section {
+      margin-top: 3rem;
+    }
+    section h2 {
+      font-size: 1.5rem;
+      margin: 0 0 1rem;
+      letter-spacing: -0.02em;
+    }
+    .videos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+    }
+    .video-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .video-card video {
+      width: 100%;
+      display: block;
+      background: #020617;
+    }
+    .video-card .caption {
+      padding: 0.9rem 1rem;
+      font-size: 0.92rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .steps {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+    .steps ol {
+      margin: 0;
+      padding-left: 1.25rem;
+      color: var(--muted);
+    }
+    .steps li { margin-bottom: 0.65rem; }
+    .steps strong { color: var(--text); }
+    code {
+      background: var(--surface-soft);
+      padding: 0.15rem 0.4rem;
+      border-radius: 6px;
+      font-size: 0.9em;
+      color: #e2e8f0;
+    }
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span>Pinoted</span>
+        <span class="badge">DCOMP · UFS · AWS</span>
+      </div>
+      <a class="btn btn-primary" href="http://54.237.219.54/" id="header-cta" style="padding: 0.55rem 1.1rem; font-size: 0.92rem;">
+        Abrir Pinoted →
+      </a>
+    </header>
+
+    <main>
+      <div class="hero">
+        <h1>Escreva e compile LaTeX em equipe direto do navegador.</h1>
+        <p>
+          Serviço autogerenciado de edição colaborativa LaTeX (Overleaf Community Edition) hospedado na AWS
+          para o Laboratório de Redes do Departamento de Computação da UFS.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="http://54.237.219.54/" id="hero-cta">
+            Acessar aplicação na nuvem →
+          </a>
+          <a class="btn btn-secondary" href="#treinamento">
+            Ver vídeos de demonstração
+          </a>
+        </div>
+        <p class="pill-note">
+          <strong>● Acesso imediato por sessão:</strong> não precisa cadastrar e-mail nem senha — clique em acessar e comece a editar.
+        </p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Zero atrito por sessão</h3>
+          <p>Ao abrir o Pinoted, uma sessão individual é criada automaticamente para o seu navegador sem pedir e-mail.</p>
+        </div>
+        <div class="card">
+          <h3>Colaboração por link</h3>
+          <p>Ative o compartilhamento por link no botão <strong>Share</strong> e envie a URL para colegas editarem em tempo real.</p>
+        </div>
+        <div class="card">
+          <h3>PDF e código-fonte</h3>
+          <p>Compile documentos LaTeX na nuvem e exporte o PDF final ou o pacote <code>.zip</code> com todos os arquivos.</p>
+        </div>
+      </div>
+
+      <section>
+        <h2>Roteiro rápido de avaliação</h2>
+        <div class="steps">
+          <ol>
+            <li>Clique em <strong>Acessar aplicação na nuvem</strong> — sua sessão é aberta automaticamente em <code>/project</code>.</li>
+            <li>Selecione <strong>Create a new project → Blank project</strong> e crie um documento de teste.</li>
+            <li>Edite o <code>main.tex</code> e clique em <strong>Recompile</strong> para gerar a prévia em PDF.</li>
+            <li>Use <strong>Share → Turn on link sharing</strong> para colaborar em outra aba ou navegador sem precisar de e-mail.</li>
+            <li>Baixe o resultado em <strong>Download PDF</strong> ou exporte o projeto em <code>.zip</code>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="treinamento">
+        <h2>Treinamento rápido em vídeo</h2>
+        <div class="videos">
+          <div class="video-card">
+            <video controls preload="metadata" src="videos/01-criar-e-compilar.webm"></video>
+            <div class="caption">1. Criar um projeto e compilar o primeiro PDF</div>
+          </div>
+          <div class="video-card">
+            <video controls preload="metadata" src="videos/02-colaborar.webm"></video>
+            <div class="caption">2. Editar o mesmo documento em colaboração</div>
+          </div>
+          <div class="video-card">
+            <video controls preload="metadata" src="videos/03-exportar.webm"></video>
+            <div class="caption">3. Baixar o PDF e os arquivos-fonte (.zip)</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Responsável: Eduardo Curcino Monteiro Filho · Laboratório de Redes 2026.2 (DCOMP/UFS)</span>
+      <span>
+        <a href="entrar.html">Redirecionamento direto</a> ·
+        <a href="http://54.237.219.54/login?manual=1">Login administrativo</a> ·
+        <a href="https://github.com/DCOMP-UFS/lab-redes-turma2-2026-2-repo-Eduardo1Monteiro">Repositório GitHub</a>
+      </span>
+    </footer>
+  </div>
+</body>
+</html>
