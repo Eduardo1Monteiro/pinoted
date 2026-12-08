@@ -3,279 +3,866 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pinoted — Editor LaTeX Colaborativo na Nuvem (DCOMP/UFS)</title>
+  <title>Pinoted — Plataforma Colaborativa de Escrita Científica e Técnica</title>
+  <meta name="description" content="Escreva, revise e publique artigos, relatórios técnicos e documentos científicos em equipe direto do navegador. Sem instalação, sem cadastro de e-mail e com PDF em tempo real." />
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-soft: #263348;
+      --bg: #070b14;
+      --bg-alt: #0d1424;
+      --surface: #111a2e;
+      --surface-hover: #17233d;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
       --text: #f8fafc;
+      --text-soft: #cbd5e1;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-strong: #0284c7;
-      --ok: #22c55e;
-      --border: rgba(148, 163, 184, 0.2);
+      --primary: #38bdf8;
+      --primary-deep: #0284c7;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --radius: 16px;
+      --max-w: 1140px;
     }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(14, 165, 233, 0.18), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 85% 20%, rgba(16, 185, 129, 0.08), transparent 60%),
+        var(--bg);
       color: var(--text);
       line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
-    .container {
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 2rem 1.25rem 4rem;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      padding-bottom: 1.5rem;
+
+    a { color: inherit; }
+
+    /* Navigation */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.78);
       border-bottom: 1px solid var(--border);
     }
-    .brand {
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+    nav {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0.95rem 1.25rem;
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      justify-content: space-between;
+      gap: 1.5rem;
     }
-    .badge {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-    .hero {
-      padding: 3.5rem 0 2.5rem;
-      text-align: center;
-    }
-    .hero h1 {
-      font-size: clamp(2rem, 4.5vw, 3.2rem);
-      line-height: 1.15;
-      margin: 0 0 1rem;
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1.25rem;
       letter-spacing: -0.03em;
     }
-    .hero p {
-      max-width: 680px;
-      margin: 0 auto 2rem;
-      color: var(--muted);
-      font-size: 1.1rem;
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--emerald));
+      display: grid;
+      place-items: center;
+      color: #04131c;
+      font-weight: 900;
+      font-size: 1.05rem;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.3);
     }
-    .actions {
+    .nav-links {
       display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 1rem;
+      align-items: center;
+      gap: 1.6rem;
+      font-size: 0.92rem;
+      color: var(--text-soft);
     }
+    .nav-links a {
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.5rem;
-      padding: 0.9rem 1.6rem;
-      border-radius: 10px;
+      padding: 0.85rem 1.55rem;
+      border-radius: 11px;
       font-weight: 700;
+      font-size: 0.95rem;
       text-decoration: none;
-      transition: transform 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
     .btn:hover { transform: translateY(-1px); }
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
-      color: #082f49;
-      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.35);
+      background: linear-gradient(135deg, var(--primary), var(--primary-deep));
+      color: #031522;
+      box-shadow: 0 10px 28px rgba(2, 132, 199, 0.38);
     }
-    .btn-secondary {
-      background: var(--surface);
+    .btn-primary:hover {
+      box-shadow: 0 14px 34px rgba(56, 189, 248, 0.45);
+    }
+    .btn-ghost {
+      background: rgba(17, 26, 46, 0.85);
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .pill-note {
-      margin-top: 1.25rem;
-      font-size: 0.9rem;
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .btn-sm {
+      padding: 0.58rem 1.15rem;
+      font-size: 0.88rem;
+      border-radius: 9px;
+    }
+
+    /* Sections */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 4.5rem 0 3.5rem;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+    .hero h1 {
+      max-width: 820px;
+      margin: 0 auto 1.2rem;
+      font-size: clamp(2.15rem, 5vw, 3.6rem);
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+    }
+    .hero h1 span {
+      background: linear-gradient(120deg, #7dd3fc 0%, #38bdf8 45%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      max-width: 660px;
+      margin: 0 auto 2.1rem;
+      color: var(--text-soft);
+      font-size: 1.12rem;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+    .trust-strip {
+      margin-top: 1.4rem;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+      font-size: 0.88rem;
       color: var(--muted);
     }
-    .pill-note strong { color: var(--ok); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.25rem;
-      margin: 2.5rem 0;
+    .trust-strip span::before {
+      content: "✓ ";
+      color: var(--emerald);
+      font-weight: 700;
     }
-    .card {
-      background: rgba(30, 41, 59, 0.82);
+
+    /* Product Mockup */
+    .mockup {
+      margin: 3.2rem auto 0;
+      max-width: 980px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+      text-align: left;
+    }
+    .mockup-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1.1rem;
+      background: #0a1020;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .dots {
+      display: flex;
+      gap: 0.42rem;
+    }
+    .dots i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: block;
+    }
+    .collab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .mockup-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .code-pane {
+      padding: 1.35rem 1.5rem;
+      background: #0c1324;
+      border-right: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.75;
+      color: #cbd5e1;
+      overflow-x: auto;
+    }
+    .tok-cmd { color: #7dd3fc; }
+    .tok-arg { color: #34d399; }
+    .tok-com { color: #64748b; }
+    .cursor-tag {
+      display: inline-block;
+      background: #10b981;
+      color: #03150e;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.05rem 0.42rem;
+      border-radius: 4px;
+      margin-left: 0.25rem;
+      vertical-align: middle;
+    }
+    .pdf-pane {
+      padding: 1.5rem 1.75rem;
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .pdf-pane .pdf-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0 0 0.25rem;
+    }
+    .pdf-pane .pdf-meta {
+      font-size: 0.78rem;
+      color: #475569;
+      margin: 0 0 1rem;
+      font-style: italic;
+    }
+    .pdf-pane h4 {
+      font-size: 0.92rem;
+      margin: 0.9rem 0 0.35rem;
+      color: #0f172a;
+    }
+    .pdf-pane p {
+      font-size: 0.84rem;
+      line-height: 1.55;
+      margin: 0 0 0.65rem;
+      color: #1e293b;
+    }
+    .pdf-eq {
+      background: #f1f5f9;
+      border-left: 3px solid #0284c7;
+      padding: 0.45rem 0.75rem;
+      font-family: "Times New Roman", serif;
+      font-style: italic;
+      font-size: 0.86rem;
+      margin: 0.7rem 0;
+    }
+
+    /* Value Metrics */
+    .metrics {
+      margin: 4rem 0 1rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+    .metric {
+      background: rgba(17, 26, 46, 0.7);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 1.35rem;
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .metric strong {
+      display: block;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .metric span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Section Headers */
+    .section {
+      padding: 4.5rem 0 0;
+    }
+    .section-head {
+      max-width: 680px;
+      margin: 0 auto 2.5rem;
+      text-align: center;
+    }
+    .section-kicker {
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+    }
+    .section-head h2 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    /* Feature Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    .card {
+      background: rgba(17, 26, 46, 0.78);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      margin-bottom: 1rem;
     }
     .card h3 {
       margin: 0 0 0.5rem;
-      font-size: 1.05rem;
-      color: var(--accent);
+      font-size: 1.08rem;
+      font-weight: 700;
     }
     .card p {
       margin: 0;
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.93rem;
     }
-    section {
-      margin-top: 3rem;
-    }
-    section h2 {
-      font-size: 1.5rem;
-      margin: 0 0 1rem;
-      letter-spacing: -0.02em;
-    }
-    .videos {
+
+    /* How it works */
+    .steps-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    .step-card {
+      background: linear-gradient(180deg, rgba(17, 26, 46, 0.9), rgba(13, 20, 36, 0.9));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.65rem;
+      position: relative;
+    }
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 1rem;
+    }
+    .step-card h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.08rem;
+    }
+    .step-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    /* Videos */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 1.25rem;
     }
     .video-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius);
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
     .video-card video {
       width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
       display: block;
       background: #020617;
     }
-    .video-card .caption {
-      padding: 0.9rem 1rem;
-      font-size: 0.92rem;
-      color: var(--text);
-      font-weight: 600;
+    .video-info {
+      padding: 1rem 1.15rem 1.15rem;
     }
-    .steps {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.5rem;
+    .video-info strong {
+      display: block;
+      font-size: 0.98rem;
+      margin-bottom: 0.25rem;
     }
-    .steps ol {
-      margin: 0;
-      padding-left: 1.25rem;
+    .video-info span {
+      font-size: 0.86rem;
       color: var(--muted);
     }
-    .steps li { margin-bottom: 0.65rem; }
-    .steps strong { color: var(--text); }
-    code {
-      background: var(--surface-soft);
-      padding: 0.15rem 0.4rem;
-      border-radius: 6px;
-      font-size: 0.9em;
-      color: #e2e8f0;
+
+    /* Use Cases */
+    .audience-card ul {
+      list-style: none;
+      padding: 0;
+      margin: 0.85rem 0 0;
     }
+    .audience-card li {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      padding: 0.25rem 0;
+    }
+    .audience-card li::before {
+      content: "• ";
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Bottom CTA */
+    .cta-box {
+      margin: 5rem 0 0;
+      padding: 3.2rem 2rem;
+      border-radius: 22px;
+      text-align: center;
+      background:
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.22), transparent 55%),
+        radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.14), transparent 55%),
+        var(--surface);
+      border: 1px solid var(--border-strong);
+    }
+    .cta-box h2 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+      letter-spacing: -0.025em;
+    }
+    .cta-box p {
+      max-width: 580px;
+      margin: 0 auto 1.75rem;
+      color: var(--text-soft);
+    }
+
+    /* Footer */
     footer {
-      margin-top: 3.5rem;
-      padding-top: 1.5rem;
+      margin-top: 4.5rem;
       border-top: 1px solid var(--border);
+      padding: 2rem 0 3rem;
       color: var(--muted);
       font-size: 0.88rem;
+    }
+    .footer-inner {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 1rem;
     }
-    footer a { color: var(--accent); text-decoration: none; }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+    .footer-links a {
+      text-decoration: none;
+      color: var(--text-soft);
+    }
+    .footer-links a:hover { color: var(--primary); }
+
+    @media (max-width: 900px) {
+      .mockup-body,
+      .grid-3,
+      .steps-grid,
+      .video-grid { grid-template-columns: 1fr; }
+      .code-pane { border-right: none; border-bottom: 1px solid var(--border); }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
+
+  <div class="nav-wrap">
+    <nav>
+      <a class="logo" href="#">
+        <span class="logo-mark">P</span>
         <span>Pinoted</span>
-        <span class="badge">DCOMP · UFS · AWS</span>
-      </div>
-      <a class="btn btn-primary" href="http://54.237.219.54/" id="header-cta" style="padding: 0.55rem 1.1rem; font-size: 0.92rem;">
-        Abrir Pinoted →
       </a>
-    </header>
-
-    <main>
-      <div class="hero">
-        <h1>Escreva e compile LaTeX em equipe direto do navegador.</h1>
-        <p>
-          Serviço autogerenciado de edição colaborativa LaTeX (Overleaf Community Edition) hospedado na AWS
-          para o Laboratório de Redes do Departamento de Computação da UFS.
-        </p>
-        <div class="actions">
-          <a class="btn btn-primary" href="http://54.237.219.54/" id="hero-cta">
-            Acessar aplicação na nuvem →
-          </a>
-          <a class="btn btn-secondary" href="#treinamento">
-            Ver vídeos de demonstração
-          </a>
-        </div>
-        <p class="pill-note">
-          <strong>● Acesso imediato por sessão:</strong> não precisa cadastrar e-mail nem senha — clique em acessar e comece a editar.
-        </p>
+      <div class="nav-links">
+        <a href="#recursos">Recursos</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#para-quem">Soluções</a>
+        <a href="#demonstracao">Demonstração</a>
       </div>
-
-      <div class="grid">
-        <div class="card">
-          <h3>Zero atrito por sessão</h3>
-          <p>Ao abrir o Pinoted, uma sessão individual é criada automaticamente para o seu navegador sem pedir e-mail.</p>
-        </div>
-        <div class="card">
-          <h3>Colaboração por link</h3>
-          <p>Ative o compartilhamento por link no botão <strong>Share</strong> e envie a URL para colegas editarem em tempo real.</p>
-        </div>
-        <div class="card">
-          <h3>PDF e código-fonte</h3>
-          <p>Compile documentos LaTeX na nuvem e exporte o PDF final ou o pacote <code>.zip</code> com todos os arquivos.</p>
-        </div>
-      </div>
-
-      <section>
-        <h2>Roteiro rápido de avaliação</h2>
-        <div class="steps">
-          <ol>
-            <li>Clique em <strong>Acessar aplicação na nuvem</strong> — sua sessão é aberta automaticamente em <code>/project</code>.</li>
-            <li>Selecione <strong>Create a new project → Blank project</strong> e crie um documento de teste.</li>
-            <li>Edite o <code>main.tex</code> e clique em <strong>Recompile</strong> para gerar a prévia em PDF.</li>
-            <li>Use <strong>Share → Turn on link sharing</strong> para colaborar em outra aba ou navegador sem precisar de e-mail.</li>
-            <li>Baixe o resultado em <strong>Download PDF</strong> ou exporte o projeto em <code>.zip</code>.</li>
-          </ol>
-        </div>
-      </section>
-
-      <section id="treinamento">
-        <h2>Treinamento rápido em vídeo</h2>
-        <div class="videos">
-          <div class="video-card">
-            <video controls preload="metadata" src="videos/01-criar-e-compilar.webm"></video>
-            <div class="caption">1. Criar um projeto e compilar o primeiro PDF</div>
-          </div>
-          <div class="video-card">
-            <video controls preload="metadata" src="videos/02-colaborar.webm"></video>
-            <div class="caption">2. Editar o mesmo documento em colaboração</div>
-          </div>
-          <div class="video-card">
-            <video controls preload="metadata" src="videos/03-exportar.webm"></video>
-            <div class="caption">3. Baixar o PDF e os arquivos-fonte (.zip)</div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer>
-      <span>Responsável: Eduardo Curcino Monteiro Filho · Laboratório de Redes 2026.2 (DCOMP/UFS)</span>
-      <span>
-        <a href="entrar.html">Redirecionamento direto</a> ·
-        <a href="http://54.237.219.54/login?manual=1">Login administrativo</a> ·
-        <a href="https://github.com/DCOMP-UFS/lab-redes-turma2-2026-2-repo-Eduardo1Monteiro">Repositório GitHub</a>
-      </span>
-    </footer>
+      <a class="btn btn-primary btn-sm" href="http://54.237.219.54/">
+        Acessar plataforma →
+      </a>
+    </nav>
   </div>
+
+  <main class="container">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        Plataforma de Escrita Científica &amp; Documentação Técnica
+      </div>
+      <h1>
+        Escreva, colabore e publique <span>documentos impecáveis</span> em tempo real.
+      </h1>
+      <p class="hero-sub">
+        O <strong>Pinoted</strong> transforma a produção de artigos científicos, relatórios executivos e
+        documentação técnica em um fluxo ágil direto no navegador — com compilação em PDF instantânea,
+        edição simultânea e zero fricção para começar.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="http://54.237.219.54/">
+          Começar agora — sem cadastro →
+        </a>
+        <a class="btn btn-ghost" href="#demonstracao">
+          Assistir tour do produto
+        </a>
+      </div>
+      <div class="trust-strip">
+        <span>Sem precisar cadastrar e-mail</span>
+        <span>Sessão criada automaticamente</span>
+        <span>Colaboração por link em tempo real</span>
+        <span>Exportação em PDF e .ZIP</span>
+      </div>
+
+      <!-- PRODUCT PREVIEW MOCKUP -->
+      <div class="mockup" aria-label="Prévia da interface de edição colaborativa do Pinoted">
+        <div class="mockup-bar">
+          <div class="dots">
+            <i style="background:#ef4444"></i>
+            <i style="background:#f59e0b"></i>
+            <i style="background:#22c55e"></i>
+          </div>
+          <span>relatorio-tecnico-2026 / main.tex</span>
+          <span class="collab-pill">● 2 autores editando agora</span>
+        </div>
+        <div class="mockup-body">
+          <div class="code-pane">
+            <div><span class="tok-cmd">\documentclass</span>[<span class="tok-arg">11pt</span>]{<span class="tok-arg">article</span>}</div>
+            <div><span class="tok-cmd">\title</span>{Relatório de Desempenho Operacional}</div>
+            <div><span class="tok-cmd">\author</span>{Equipe de Pesquisa e Engenharia}</div>
+            <div><span class="tok-cmd">\begin</span>{<span class="tok-arg">document</span>}</div>
+            <div><span class="tok-cmd">\maketitle</span></div>
+            <div><span class="tok-cmd">\section</span>{Resumo Executivo}</div>
+            <div>A adoção de edição colaborativa reduziu o tempo de revisão final em 62\%.<span class="cursor-tag">Ana</span></div>
+            <div><span class="tok-cmd">\begin</span>{<span class="tok-arg">equation</span>}</div>
+            <div>&nbsp;&nbsp;\eta = \frac{T_{anterior} - T_{atual}}{T_{anterior}} \times 100\%</div>
+            <div><span class="tok-cmd">\end</span>{<span class="tok-arg">equation</span>}</div>
+            <div><span class="tok-cmd">\end</span>{<span class="tok-arg">document</span>}</div>
+          </div>
+          <div class="pdf-pane">
+            <div class="pdf-title">Relatório de Desempenho Operacional</div>
+            <div class="pdf-meta">Equipe de Pesquisa e Engenharia</div>
+            <h4>1. Resumo Executivo</h4>
+            <p>
+              A adoção de edição colaborativa reduziu o tempo de revisão final em 62%,
+              eliminando arquivos duplicados e inconsistências de formatação entre equipes.
+            </p>
+            <div class="pdf-eq">
+              η = (T<sub>anterior</sub> − T<sub>atual</sub>) / T<sub>anterior</sub> × 100% &nbsp;&nbsp;&nbsp; (1)
+            </div>
+            <p style="color:#64748b; font-size:0.78rem;">
+              Compilado em alta definição · Pronto para publicação e download em PDF.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VALUE STRIP -->
+    <div class="metrics">
+      <div class="metric">
+        <strong>100% Web</strong>
+        <span>Nenhuma instalação nas estações</span>
+      </div>
+      <div class="metric">
+        <strong>Tempo Real</strong>
+        <span>Edição simultânea sem conflitos</span>
+      </div>
+      <div class="metric">
+        <strong>Zero Cadastro</strong>
+        <span>Acesso imediato por sessão</span>
+      </div>
+      <div class="metric">
+        <strong>PDF + Fonte</strong>
+        <span>Exportação aberta sem bloqueios</span>
+      </div>
+    </div>
+
+    <!-- FEATURES -->
+    <section class="section" id="recursos">
+      <div class="section-head">
+        <div class="section-kicker">Por que escolher o Pinoted</div>
+        <h2>Produtividade editorial de alto nível sem a complexidade técnica</h2>
+        <p>
+          Projetado para equipes que exigem rigor tipográfico, colaboração fluida e controle total sobre
+          seus documentos estratégicos.
+        </p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="icon-box">⚡</div>
+          <h3>Acesso instantâneo por sessão</h3>
+          <p>
+            Esqueça formulários longos e confirmações por e-mail. Ao abrir o Pinoted, sua área de trabalho
+            é criada na hora para começar a produzir imediatamente.
+          </p>
+        </article>
+        <article class="card">
+          <div class="icon-box">🤝</div>
+          <h3>Colaboração simultânea por link</h3>
+          <p>
+            Gere um link de compartilhamento com um clique e trabalhe lado a lado com coautores e revisores
+            em tempo real, sem versões perdidas por e-mail.
+          </p>
+        </article>
+        <article class="card">
+          <div class="icon-box">📄</div>
+          <h3>Prévia em PDF lado a lado</h3>
+          <p>
+            Compile equações, tabelas complexas, figuras e referências bibliográficas com padrão editorial
+            profissional e visualize o resultado instantaneamente.
+          </p>
+        </article>
+        <article class="card">
+          <div class="icon-box">🔒</div>
+          <h3>Ambiente dedicado e privacidade</h3>
+          <p>
+            Sua equipe opera em infraestrutura dedicada na nuvem com rotinas automatizadas de backup diário,
+            mantendo o controle institucional sobre os arquivos.
+          </p>
+        </article>
+        <article class="card">
+          <div class="icon-box">📦</div>
+          <h3>Exportação completa sem lock-in</h3>
+          <p>
+            Baixe o PDF finalizado pronto para entrega ou exporte o projeto inteiro em arquivo <code>.zip</code>
+            com todos os arquivos-fonte sempre que precisar.
+          </p>
+        </article>
+        <article class="card">
+          <div class="icon-box">🌐</div>
+          <h3>Compatível com qualquer navegador</h3>
+          <p>
+            Funciona em Windows, Linux ou macOS sem exigir pacotes locais pesados. Toda a compilação acontece
+            no servidor, liberando o computador do usuário.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section" id="como-funciona">
+      <div class="section-head">
+        <div class="section-kicker">Fluxo em 3 passos</div>
+        <h2>Do acesso à publicação em menos de 3 minutos</h2>
+        <p>Uma experiência direta ao ponto para acelerar a entrega de documentos técnicos da sua equipe.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <h3>Abra e comece na hora</h3>
+          <p>
+            Clique em <strong>Começar agora</strong>. O Pinoted cria sua sessão automaticamente e leva você
+            direto ao painel de projetos, sem pedir e-mail ou senha.
+          </p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <h3>Escreva e compartilhe o link</h3>
+          <p>
+            Crie um documento, compile o PDF ao vivo e ative o compartilhamento por link no botão
+            <strong>Share</strong> para trazer sua equipe para a edição simultânea.
+          </p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <h3>Exporte pronto para entrega</h3>
+          <p>
+            Faça o download do PDF em alta qualidade para publicação ou salve o pacote completo em
+            <code>.zip</code> para arquivamento e versionamento.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUDIENCE / USE CASES -->
+    <section class="section" id="para-quem">
+      <div class="section-head">
+        <div class="section-kicker">Aplicações no mercado</div>
+        <h2>Feito para organizações que levam documentação a sério</h2>
+        <p>Da academia à indústria, o Pinoted padroniza a escrita técnica com agilidade e confiabilidade.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card audience-card">
+          <h3>Pesquisa &amp; Ensino Superior</h3>
+          <p>Ideal para grupos de pesquisa, pós-graduação e centros de inovação científica.</p>
+          <ul>
+            <li>Artigos para periódicos e congressos</li>
+            <li>Dissertações, teses e relatórios de fomento</li>
+            <li>Revisão simultânea entre orientador e equipe</li>
+          </ul>
+        </article>
+        <article class="card audience-card">
+          <h3>Engenharia &amp; P&amp;D Corporativo</h3>
+          <p>Documentação técnica precisa, auditável e livre de desconfigurações.</p>
+          <ul>
+            <li>Especificações técnicas e memoriais</li>
+            <li>Relatórios de ensaios, fórmulas e medições</li>
+            <li>Padronização visual entre departamentos</li>
+          </ul>
+        </article>
+        <article class="card audience-card">
+          <h3>Consultorias &amp; Setor Público</h3>
+          <p>Entrega profissional de documentos extensos com múltiplos revisores.</p>
+          <ul>
+            <li>Laudos técnicos e pareceres especializados</li>
+            <li>Propostas executivas e relatórios anuais</li>
+            <li>Controle institucional e cópias de segurança</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- PRODUCT TOUR VIDEOS -->
+    <section class="section" id="demonstracao">
+      <div class="section-head">
+        <div class="section-kicker">Veja na prática</div>
+        <h2>Demonstração rápida do Pinoted</h2>
+        <p>Confira em vídeos curtos como criar, colaborar em tempo real e exportar seus documentos.</p>
+      </div>
+      <div class="video-grid">
+        <div class="video-card">
+          <video controls preload="metadata" src="videos/01-criar-e-compilar.webm"></video>
+          <div class="video-info">
+            <strong>1. Criação e compilação instantânea</strong>
+            <span>Crie um projeto do zero e visualize o PDF atualizado lado a lado.</span>
+          </div>
+        </div>
+        <div class="video-card">
+          <video controls preload="metadata" src="videos/02-colaborar.webm"></video>
+          <div class="video-info">
+            <strong>2. Edição colaborativa em equipe</strong>
+            <span>Compartilhe o documento e acompanhe alterações simultâneas ao vivo.</span>
+          </div>
+        </div>
+        <div class="video-card">
+          <video controls preload="metadata" src="videos/03-exportar.webm"></video>
+          <div class="video-info">
+            <strong>3. Exportação em PDF e código-fonte</strong>
+            <span>Baixe o documento pronto para entrega ou o pacote completo em .zip.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="cta-box">
+      <h2>Pronto para testar o Pinoted agora?</h2>
+      <p>
+        Experimente o ambiente em nuvem imediatamente — sem cartão, sem cadastro de e-mail e com
+        compilação em tempo real pronta no seu navegador.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="http://54.237.219.54/">
+          Abrir Pinoted na nuvem →
+        </a>
+        <a class="btn btn-ghost" href="entrar.html">
+          Link de acesso direto
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 <strong>Pinoted</strong> · Plataforma Colaborativa de Escrita Científica e Técnica</span>
+      <div class="footer-links">
+        <a href="http://54.237.219.54/">Acessar plataforma</a>
+        <a href="entrar.html">Acesso direto</a>
+        <a href="http://54.237.219.54/login?manual=1">Portal administrativo</a>
+      </div>
+    </div>
+  </footer>
+
 </body>
 </html>
